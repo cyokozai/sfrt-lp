@@ -183,7 +183,7 @@ try {
   // 6. 文字と地の色の比（WCAG 2.1 AA の本文 4.5:1）。対照: 注記の色を薄くすると落ちること
   {
     const { context, page } = await open();
-    const targets = ["body p", "main li", ".section-note", ".hero p", ".site-footer p", ".site-footer a", ".global-nav a", ".btn", "main a"];
+    const targets = ["body p", "main li", ".section-note", ".hero p", ".site-footer p", ".site-footer a", ".global-nav a", ".is-slot", "dd"];
     for (const t of targets) {
       const r = await contrastOf(page, t);
       check(`色の比 ${t} が 4.5:1 以上`, r.min >= 4.5, `${r.min.toFixed(2)}:1 ${r.detail}`);
@@ -209,6 +209,29 @@ try {
       const r = await context.request.get(`${base}/${file}`);
       check(`${file} が PNG として 200 で読める`, r.status() === 200 && (r.headers()["content-type"] ?? "").includes("image/png"),
         `${r.status()} ${r.headers()["content-type"]}`);
+    }
+    // ロゴは透過（地の色の上に置くため）。左上の画素が透明で、中に描かれた画素がある
+    {
+      const p = await context.newPage();
+      await p.goto(base + "/", { waitUntil: "networkidle" });
+      for (const file of ["logo-color.png", "logo-steel.png"]) {
+        const a = await p.evaluate(async (src) => {
+          const img = new Image();
+          img.src = src;
+          await img.decode();
+          const c = document.createElement("canvas");
+          c.width = img.naturalWidth; c.height = img.naturalHeight;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          const { data } = ctx.getImageData(0, 0, c.width, c.height);
+          let opaque = 0;
+          for (let i = 3; i < data.length; i += 4) if (data[i] > 200) opaque += 1;
+          return { corner: data[3], opaque: opaque / (data.length / 4) };
+        }, `${base}/${file}`).catch((e) => ({ corner: -1, opaque: 0, e: e.message }));
+        check(`${file} は透過で、絵がある（左上の不透明度 0、塗りの画素 5% 以上）`, a.corner === 0 && a.opaque > 0.05,
+          `corner=${a.corner} opaque=${(a.opaque * 100).toFixed(1)}%`);
+      }
+      await p.close();
     }
     // 本番の Worker と同じ 3 つのヘッダー
     const r = await context.request.get(`${base}/`);
