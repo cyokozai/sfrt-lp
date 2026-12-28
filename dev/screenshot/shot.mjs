@@ -2,7 +2,7 @@
 import { chromium } from "playwright";
 import { readdirSync } from "node:fs";
 
-const base = process.env.BASE_URL ?? "http://web";
+const base = process.env.BASE_URL ?? "http://caddy";
 const widths = [375, 768, 1280];
 const pages = readdirSync("/srv").filter((f) => f.endsWith(".html"));
 

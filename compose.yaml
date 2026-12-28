@@ -33,6 +33,9 @@ services:
     environment:
       LANG: C.UTF-8
       BASE_URL: http://caddy
+    volumes:
+      # 本番のヘッダー（headers.set）と Caddy の応答を照らすために読む
+      - ./src/worker.js:/worker/worker.js:ro
 
   # ブランドガイドラインから紋章の SVG とロゴの PNG を書き出す（README の「紋章とロゴ」）
   # BRAND_GUIDE=<GuideFreight.dc.html の絶対パス> docker compose --profile screenshot run --rm --build brand
