@@ -48,7 +48,40 @@ const unusedCustomProps = (css) => [...css.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map
 // 芝山貨物として作った数字が無いか。札（[ここに…]）、特長の番号（01〜03）、CO2 の 2 を除いて、数字が残っていれば返す
 const madeUpNumbers = (text) => text.replace(/\[[^\]]*\]/g, "").replace(/\b0[1-3]\b/g, "").replace(/CO\s*[2₂]/g, "").match(/[0-9０-９]+/g) ?? [];
 
-const browser = await chromium.launch();
+// Google Fonts の応答を、検査の間だけ URL ごとに覚えて使い回す。コンテキストを開くたびに書体を取り直すと、
+// 回線が遅いときに networkidle まで何十秒もかかり、検査が書体の待ちで落ちる（2026-12-29 実測: 最初の読み込みで 60 秒超）
+const fontCache = new Map();
+const FONT_HOSTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
+async function serveFont(route) {
+  const url = route.request().url();
+  let hit = fontCache.get(url);
+  // 回線が切れることがあるので 3 回まで取り直す。取れなければ中断し、エラーとして検査に出す
+  for (let attempt = 1; !hit && attempt <= 3; attempt += 1) {
+    try {
+      const r = await route.fetch({ timeout: 120000 });
+      hit = { status: r.status(), headers: r.headers(), body: await r.body() };
+      if (r.ok()) fontCache.set(url, hit);
+    } catch (e) {
+      if (attempt === 3) return route.abort();
+    }
+  }
+  await route.fulfill(hit);
+}
+const chromiumBrowser = await chromium.launch();
+const browser = {
+  newContext: async (options) => {
+    const context = await chromiumBrowser.newContext(options);
+    await context.route(FONT_HOSTS, serveFont);
+    return context;
+  },
+  close: () => chromiumBrowser.close(),
+};
+// 最初に 1 回だけ、時間の上限を長くして書体を取り込む
+{
+  const context = await browser.newContext();
+  await (await context.newPage()).goto(base + "/", { waitUntil: "networkidle", timeout: 300000 });
+  await context.close();
+}
 
 // 画面の外（右端より外・左端より外）へ出ている要素。overflow-x: clip が隠したものも拾うよう、
 // scrollWidth ではなく全要素の矩形で見る。画面外へ出す読み上げ用の要素（1px 四方以下）は除く
