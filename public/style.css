@@ -230,7 +230,8 @@ html:not(.js-enabled) .nav-toggle { display: none; }
   line-height: 1.2;
   letter-spacing: 0.04em;
 }
-.hero-catch { font-size: clamp(1.25rem, 1rem + 1vw, 1.625rem); font-weight: 700; line-height: 1.5; }
+/* 語の途中で折らず、HTML の <wbr>（「、」の後）でだけ折る。幅 1024 の面（内側 296px）でも後半の 11 字が 1 行に収まる大きさ */
+.hero-catch { font-size: clamp(1.25rem, 0.9rem + 1vw, 1.5rem); font-weight: 700; line-height: 1.5; word-break: keep-all; }
 .hero-lead { font-size: 0.9375rem; }
 
 .hero-visual { position: relative; background: var(--white); }
@@ -296,9 +297,9 @@ html:not(.js-enabled) .nav-toggle { display: none; }
 }
 .section-note { font-size: 0.875rem; color: var(--muted); }
 
-/* お知らせ: 種別の切り替え（ボタン群）と、日付・種別ラベル・見出しの行 */
-.news-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.news-filter {
+/* お知らせ: 種別のタブと、日付・種別ラベル・見出しの行 */
+.news-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--steel); }
+.news-tab {
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--steel);
@@ -310,8 +311,8 @@ html:not(.js-enabled) .nav-toggle { display: none; }
   font-size: 0.875rem;
   cursor: pointer;
 }
-.news-filter[aria-pressed="true"] { background: var(--steel); color: var(--white); }
-.news-filter:hover { text-decoration: underline; }
+.news-tab[aria-selected="true"] { background: var(--steel); color: var(--white); }
+.news-tab:hover { text-decoration: underline; }
 
 .news-list { background: var(--white); }
 .news-item {
@@ -463,7 +464,7 @@ html:not(.js-enabled) .nav-toggle { display: none; }
 }
 
 @media print {
-  .nav-toggle, .skip-link, .news-filters { display: none !important; }
+  .nav-toggle, .skip-link, .news-tabs { display: none !important; }
   /* 背景の色は紙に出ないので、地を外して文字を墨にする（白の文字・白抜きのロゴを紙に残さない） */
   body * { color: var(--sumi) !important; background-color: transparent !important; }
   .js-enabled .global-nav:not([data-open]) { display: block !important; }

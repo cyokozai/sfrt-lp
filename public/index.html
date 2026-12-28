@@ -51,7 +51,7 @@
   <section class="hero" id="hero" aria-labelledby="hero-heading">
     <div class="hero-copy">
       <h1 id="hero-heading" class="hero-title">芝山貨物鐵道輸送</h1>
-      <p class="hero-catch">荷物を、鉄道でまとめて遠くへ。</p>
+      <p class="hero-catch">荷物を、<wbr>鉄道でまとめて遠くへ。</p>
       <p class="hero-lead">コンテナ輸送と車扱輸送で、戸口から戸口までお届けします。</p>
     </div>
     <figure class="hero-visual">
@@ -77,35 +77,37 @@
         <h2 id="news-heading">お知らせ</h2>
         <p class="section-note">お知らせの本文は準備中です。</p>
       </div>
-      <!-- JS が無いときは出さず、全件を見せる -->
-      <div class="news-filters" role="group" aria-label="お知らせの種別" data-news-filters hidden>
-        <button type="button" class="news-filter" data-news-filter="all" aria-pressed="true">すべて</button>
-        <button type="button" class="news-filter" data-news-filter="notice" aria-pressed="false">お知らせ</button>
-        <button type="button" class="news-filter" data-news-filter="release" aria-pressed="false">ニュースリリース</button>
-        <button type="button" class="news-filter" data-news-filter="timetable" aria-pressed="false">ダイヤ改正</button>
+      <!-- JS が無いときは出さず、全件を見せる。JS が行の一覧に tabpanel の役割を付ける -->
+      <div class="news-tabs" role="tablist" aria-label="お知らせの種別" data-news-tabs hidden>
+        <button type="button" role="tab" class="news-tab" id="news-tab-all" data-news-tab="all" aria-selected="true" aria-controls="news-panel">すべて</button>
+        <button type="button" role="tab" class="news-tab" id="news-tab-notice" data-news-tab="notice" aria-selected="false" aria-controls="news-panel">お知らせ</button>
+        <button type="button" role="tab" class="news-tab" id="news-tab-release" data-news-tab="release" aria-selected="false" aria-controls="news-panel">ニュースリリース</button>
+        <button type="button" role="tab" class="news-tab" id="news-tab-timetable" data-news-tab="timetable" aria-selected="false" aria-controls="news-panel">ダイヤ改正</button>
       </div>
-      <ul class="news-list">
-        <li class="news-item" data-news-item data-news-kind="notice">
-          <span class="num is-slot">[ここに日付]</span>
-          <span class="news-label news-label-notice" data-news-label>お知らせ</span>
-          <span class="news-title is-slot">[ここにお知らせの見出し]</span>
-        </li>
-        <li class="news-item" data-news-item data-news-kind="release">
-          <span class="num is-slot">[ここに日付]</span>
-          <span class="news-label news-label-release" data-news-label>ニュースリリース</span>
-          <span class="news-title is-slot">[ここにニュースリリースの見出し]</span>
-        </li>
-        <li class="news-item" data-news-item data-news-kind="timetable">
-          <span class="num is-slot">[ここに日付]</span>
-          <span class="news-label news-label-timetable" data-news-label>ダイヤ改正</span>
-          <span class="news-title is-slot">[ここにダイヤ改正の見出し]</span>
-        </li>
-        <li class="news-item" data-news-item data-news-kind="notice">
-          <span class="num is-slot">[ここに日付]</span>
-          <span class="news-label news-label-notice" data-news-label>お知らせ</span>
-          <span class="news-title is-slot">[ここにお知らせの見出し]</span>
-        </li>
-      </ul>
+      <div id="news-panel" data-news-panel>
+        <ul class="news-list">
+          <li class="news-item" data-news-item data-news-kind="notice">
+            <span class="num is-slot">[ここに日付]</span>
+            <span class="news-label news-label-notice" data-news-label>お知らせ</span>
+            <span class="news-title is-slot">[ここにお知らせの見出し]</span>
+          </li>
+          <li class="news-item" data-news-item data-news-kind="release">
+            <span class="num is-slot">[ここに日付]</span>
+            <span class="news-label news-label-release" data-news-label>ニュースリリース</span>
+            <span class="news-title is-slot">[ここにニュースリリースの見出し]</span>
+          </li>
+          <li class="news-item" data-news-item data-news-kind="timetable">
+            <span class="num is-slot">[ここに日付]</span>
+            <span class="news-label news-label-timetable" data-news-label>ダイヤ改正</span>
+            <span class="news-title is-slot">[ここにダイヤ改正の見出し]</span>
+          </li>
+          <li class="news-item" data-news-item data-news-kind="notice">
+            <span class="num is-slot">[ここに日付]</span>
+            <span class="news-label news-label-notice" data-news-label>お知らせ</span>
+            <span class="news-title is-slot">[ここにお知らせの見出し]</span>
+          </li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -233,13 +235,11 @@
       </li>
       <li>
         <a class="sitemap-top" href="#company">会社情報</a>
-        <ul>
-          <li><a href="#news">お知らせ</a></li>
-          <li><a href="#status">現在の輸送状況</a></li>
-        </ul>
+        <a class="sitemap-top" href="#recruit">採用情報</a>
       </li>
       <li>
-        <a class="sitemap-top" href="#recruit">採用情報</a>
+        <a class="sitemap-top" href="#status">現在の輸送状況</a>
+        <a class="sitemap-top" href="#news">お知らせ</a>
         <a class="sitemap-top" href="#contact">お問い合わせ</a>
       </li>
     </ul>

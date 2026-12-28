@@ -35,16 +35,39 @@
     });
   }
 
-  /* お知らせの種別の切り替え。JS が無いときはボタン群が hidden のままで、全件が見える */
-  const filters = document.querySelector('[data-news-filters]');
+  /* お知らせの種別のタブ（WAI-ARIA の tabs。選ぶと同時に切り替える）。JS が無いときはタブが hidden のままで、全件が見える */
+  const tablist = document.querySelector('[data-news-tabs]');
+  const panel = document.querySelector('[data-news-panel]');
   const items = document.querySelectorAll('[data-news-item]');
-  if (filters && items.length > 0) {
-    const buttons = filters.querySelectorAll('[data-news-filter]');
-    const show = (kind) => {
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.newsFilter === kind)));
+  if (tablist && panel && items.length > 0) {
+    const tabs = Array.from(tablist.querySelectorAll('[data-news-tab]'));
+    const select = (tab) => {
+      tabs.forEach((t) => {
+        t.setAttribute('aria-selected', String(t === tab));
+        t.tabIndex = t === tab ? 0 : -1;
+      });
+      const kind = tab.dataset.newsTab;
       items.forEach((item) => { item.hidden = kind !== 'all' && item.dataset.newsKind !== kind; });
+      panel.setAttribute('aria-labelledby', tab.id);
     };
-    buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.newsFilter)));
-    filters.hidden = false;
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (event) => {
+        const next = {
+          ArrowRight: tabs[(i + 1) % tabs.length],
+          ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length],
+          Home: tabs[0],
+          End: tabs[tabs.length - 1],
+        }[event.key];
+        if (!next) return;
+        event.preventDefault();
+        select(next);
+        next.focus();
+      });
+    });
+    panel.setAttribute('role', 'tabpanel');
+    panel.tabIndex = 0;
+    select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0]);
+    tablist.hidden = false;
   }
 })();
