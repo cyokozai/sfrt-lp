@@ -269,6 +269,37 @@ try {
     await context.close();
   }
 
+  // キャッチの文は文節の切れ目（「、」の後）でだけ折れる。「遠／くへ。」のような語の途中の折り返しを拾う
+  const catchBreaks = (page) => page.evaluate(() => {
+    const p = document.querySelector("#hero h1 + p");
+    const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    const chars = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      for (let i = 0; i < n.length; i += 1) {
+        const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1);
+        const rect = r.getClientRects()[0];
+        if (rect) chars.push({ c: n.data[i], top: Math.round(rect.top) });
+      }
+    }
+    const bad = [];
+    for (let i = 1; i < chars.length; i += 1) {
+      if (chars[i].top > chars[i - 1].top + 2 && chars[i - 1].c !== "、") bad.push(chars.slice(Math.max(0, i - 2), i).map((x) => x.c).join("") + "／" + chars.slice(i, i + 2).map((x) => x.c).join(""));
+    }
+    return { text: chars.map((x) => x.c).join(""), bad };
+  });
+  for (const width of [375, 768, 1024, 1280]) {
+    const { context, page } = await open({ viewport: { width, height: 900 } });
+    await page.evaluate(() => document.fonts.ready);
+    const b = await catchBreaks(page);
+    check(`${width}: キャッチの文は「、」の後でだけ折れる`, b.text.length > 0 && b.bad.length === 0, b.bad.join(" ") || b.text);
+    if (width === 375) {
+      await page.addStyleTag({ content: "#hero h1 + p { word-break: normal !important; overflow-wrap: anywhere !important; width: 5em !important; }" });
+      const c = await catchBreaks(page);
+      check("対照: キャッチの幅を 5 文字にすると、語の途中の折り返しとして検出する", c.bad.length > 0, c.bad.join(" "));
+    }
+    await context.close();
+  }
+
   // 4. 輸送状況の帯
   {
     const { context, page } = await open();
@@ -286,7 +317,7 @@ try {
     await context.close();
   }
 
-  // 5. お知らせ: 種別の切り替え（ボタン群＋aria-pressed）。JS なしでは全件が見え、切り替えの部品は出ない
+  // 5. お知らせ: 種別で切り替えるタブ（WAI-ARIA の tabs。選ぶと同時に切り替わる）。JS なしでは全件が見え、タブは出ない
   {
     const { context, page } = await open();
     const all = await visibleNewsKinds(page);
@@ -297,29 +328,54 @@ try {
       return li ? { date: !!li.querySelector(".num"), label: !!li.querySelector("[data-news-label]"), text: li.innerText.replace(/\s+/g, " ") } : null;
     });
     check("お知らせ: 行は日付・種別ラベル・見出し（中身は札）", !!row && row.date && row.label && row.text.includes("[ここに日付]") && /\[ここに.*見出し\]/.test(row.text), JSON.stringify(row));
-    const group = page.getByRole("group", { name: "お知らせの種別" });
-    check("お知らせ: 切り替えのボタン群に名前がある（role=group、お知らせの種別）", (await group.count()) === 1 && (await group.isVisible().catch(() => false)));
-    const buttons = group.getByRole("button");
-    const names = (await buttons.allInnerTexts()).map((s) => s.trim());
-    check("お知らせ: ボタンは「すべて」と各種別", names[0] === "すべて" && ["お知らせ", "ニュースリリース", "ダイヤ改正"].every((n) => names.includes(n)), names.join("／"));
-    const pressed = await buttons.evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-pressed")));
-    check("お知らせ: 最初は「すべて」だけが aria-pressed=true", pressed[0] === "true" && pressed.slice(1).every((p) => p === "false"), pressed.join(","));
-    await group.getByRole("button", { name: "ニュースリリース" }).click().catch(() => {});
+    const tablist = page.getByRole("tablist", { name: "お知らせの種別" });
+    check("お知らせ: タブの一覧に名前がある（role=tablist、お知らせの種別）", (await tablist.count()) === 1 && (await tablist.isVisible().catch(() => false)));
+    const tabs = tablist.getByRole("tab");
+    const names = (await tabs.allInnerTexts()).map((s) => s.trim());
+    check("お知らせ: タブは「すべて」と各種別", names[0] === "すべて" && ["お知らせ", "ニュースリリース", "ダイヤ改正"].every((n) => names.includes(n)), names.join("／"));
+    // 選ばれているタブ（aria-selected=true）と、Tab で止まるタブ（tabindex=0）の名前
+    const state = () => tabs.evaluateAll((ts) => ({
+      selected: ts.filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.textContent.trim()),
+      stops: ts.filter((t) => t.tabIndex === 0).map((t) => t.textContent.trim()),
+      focused: ts.filter((t) => t === document.activeElement).map((t) => t.textContent.trim()),
+    }));
+    const s0 = await state();
+    check("お知らせ: 最初は「すべて」だけが aria-selected=true で、Tab で止まるのもそれだけ", s0.selected.join() === "すべて" && s0.stops.join() === "すべて", JSON.stringify(s0));
+    const panel = await page.evaluate(() => {
+      const p = document.querySelector('[role="tabpanel"]');
+      const tabsEls = Array.from(document.querySelectorAll('[role="tab"]'));
+      return p ? { id: p.id, labelledby: p.getAttribute("aria-labelledby"), controls: tabsEls.every((t) => t.getAttribute("aria-controls") === p.id),
+        selectedId: (tabsEls.find((t) => t.getAttribute("aria-selected") === "true") || {}).id, hasItems: p.querySelectorAll("[data-news-item]").length } : null;
+    });
+    check("お知らせ: 行の一覧は tabpanel で、どのタブも aria-controls で指し、選んだタブを aria-labelledby で指す",
+      !!panel && panel.controls && panel.hasItems >= 3 && !!panel.selectedId && panel.labelledby === panel.selectedId, JSON.stringify(panel));
+    await tablist.getByRole("tab", { name: "ニュースリリース" }).click().catch(() => {});
     const afterClick = await visibleNewsKinds(page);
-    const pressed2 = await buttons.evaluateAll((bs) => bs.map((b) => `${b.textContent.trim()}=${b.getAttribute("aria-pressed")}`));
+    const s1 = await state();
     check("お知らせ: 「ニュースリリース」を押すと、その種別の行だけが見える", afterClick.length > 0 && afterClick.every((k) => k === "release") && afterClick.length < all.length, afterClick.join(","));
-    check("お知らせ: 押したボタンだけが aria-pressed=true", pressed2.filter((p) => p.endsWith("=true")).join() === "ニュースリリース=true", pressed2.join(","));
-    // キーボード: Tab で「ダイヤ改正」まで進み、Enter で切り替える。Space で「すべて」に戻す
-    const target = group.getByRole("button", { name: "ダイヤ改正" });
-    await group.getByRole("button", { name: "ニュースリリース" }).focus().catch(() => {});
-    for (let i = 0; i < 4 && !(await target.evaluate((e) => e === document.activeElement).catch(() => true)); i += 1) await page.keyboard.press("Tab");
-    await page.keyboard.press("Enter");
+    check("お知らせ: 押したタブだけが aria-selected=true で、Tab で止まるのもそれだけ", s1.selected.join() === "ニュースリリース" && s1.stops.join() === "ニュースリリース", JSON.stringify(s1));
+    const lb = await page.evaluate(() => { const id = document.querySelector('[role="tab"][aria-selected="true"]')?.id; return !!id && document.querySelector('[role="tabpanel"]')?.getAttribute("aria-labelledby") === id; });
+    check("お知らせ: 切り替えると tabpanel の aria-labelledby も選んだタブに替わる", lb);
+    // キーボード: → で次のタブへ移って切り替わる。End で最後、Home で最初、最後で → なら最初へ戻る
+    await tablist.getByRole("tab", { name: "ニュースリリース" }).focus().catch(() => {});
+    await page.keyboard.press("ArrowRight");
     const byKey = await visibleNewsKinds(page);
-    check("お知らせ: キーボード（Tab → Enter）で「ダイヤ改正」に切り替わる", byKey.length > 0 && byKey.every((k) => k === "timetable"), byKey.join(","));
-    await group.getByRole("button", { name: "すべて" }).focus().catch(() => {});
-    await page.keyboard.press("Space");
-    const back = await visibleNewsKinds(page);
-    check("お知らせ: Space で「すべて」に戻ると全件が見える", back.length === all.length, `${back.length}/${all.length}`);
+    const s2 = await state();
+    check("お知らせ: キーボード（→）で「ダイヤ改正」に移って切り替わる", s2.focused.join() === "ダイヤ改正" && s2.selected.join() === "ダイヤ改正" && byKey.length > 0 && byKey.every((k) => k === "timetable"), JSON.stringify({ ...s2, byKey }));
+    await page.keyboard.press("ArrowRight");
+    const s3 = await state();
+    check("お知らせ: 最後のタブで → を押すと最初の「すべて」へ戻り、全件が見える", s3.focused.join() === "すべて" && s3.selected.join() === "すべて" && (await visibleNewsKinds(page)).length === all.length, JSON.stringify(s3));
+    await page.keyboard.press("ArrowLeft");
+    const s4 = await state();
+    check("お知らせ: 最初のタブで ← を押すと最後の「ダイヤ改正」へ移る", s4.focused.join() === "ダイヤ改正" && s4.selected.join() === "ダイヤ改正", JSON.stringify(s4));
+    await page.keyboard.press("Home");
+    const s5 = await state();
+    await page.keyboard.press("End");
+    const s6 = await state();
+    check("お知らせ: Home で最初、End で最後のタブへ移る", s5.selected.join() === "すべて" && s6.selected.join() === "ダイヤ改正" && s6.focused.join() === "ダイヤ改正", JSON.stringify({ s5, s6 }));
+    await page.keyboard.press("Tab");
+    const leftTablist = s6.focused.length === 1 && await page.evaluate(() => !document.activeElement.closest('[role="tablist"]'));
+    check("お知らせ: タブから Tab を押すと、タブの一覧の外へ出る（タブを 1 つずつ渡らない）", leftTablist);
     await context.close();
   }
   {
@@ -329,7 +385,8 @@ try {
     const total = await page.locator("[data-news-item]").count();
     const shown = (await visibleNewsKinds(page)).length;
     check("JS なし: お知らせの行が全件見える", total >= 3 && shown === total, `${shown}/${total}`);
-    check("JS なし: 切り替えのボタンは出ない", !(await page.locator("[data-news-filters]").isVisible().catch(() => true)));
+    check("JS なし: 切り替えのタブは出ない", !(await page.locator("[data-news-tabs]").isVisible().catch(() => true)));
+    check("JS なし: 行の一覧に tabpanel の役割を付けない（タブの無いパネルにしない）", (await page.locator('[role="tabpanel"]').count()) === 0);
     await context.close();
   }
 
@@ -389,6 +446,23 @@ try {
     check("フッター: サイトマップにナビの項目とお問い合わせがすべてある", want.every((w) => f.links.includes(w)), f.links.join("／"));
     check("フッター: サイトマップは下の階層の項目も持つ（10 件以上）", f.links.length >= 10, String(f.links.length));
     check("フッター: ロゴ・架空の会社である旨・著作権表示", f.logo && /架空/.test(f.text) && /©/.test(f.text));
+    // 下の階層の項目は、親の項目が指す節の中を指す（親子の組み違いを拾う）
+    const misplaced = (sel) => page.evaluate((sel) => Array.from(document.querySelectorAll(`${sel} li > ul a`)).flatMap((a) => {
+      const parent = a.closest("ul").closest("li").querySelector(":scope > a");
+      const outer = parent && document.querySelector(parent.getAttribute("href"));
+      const inner = document.querySelector(a.getAttribute("href"));
+      return outer && inner && outer.contains(inner) ? [] : [`${parent ? parent.textContent.trim() : "?"} > ${a.textContent.trim()}`];
+    }), sel);
+    const bad = await misplaced('footer nav[aria-label="フッターナビゲーション"]');
+    check("フッター: 下の階層の項目は、親の項目が指す節の中を指す", bad.length === 0, bad.join(" | "));
+    const control = await page.evaluate(() => {
+      const ul = document.querySelector('footer nav li > ul');
+      const li = document.createElement("li");
+      li.innerHTML = '<a href="#recruit">組み違い</a>';
+      ul.appendChild(li);
+      return true;
+    }) && await misplaced('footer nav[aria-label="フッターナビゲーション"]');
+    check("対照: サービスのご案内の下に採用情報への項目を足すと、組み違いとして検出する", control.some((s) => s.endsWith("組み違い")), control.join(" | "));
     await context.close();
   }
 
@@ -669,7 +743,7 @@ try {
       dims.map((d) => `${d.src} 属性 ${d.w}x${d.h} 実寸 ${d.nw}x${d.nh}`).join(" | "));
     const parts = await p.evaluate(() => ({
       t: !!document.querySelector("[data-nav-toggle]"), n: !!document.querySelector("[data-nav]"), l: !!document.querySelector("[data-nav-label]"),
-      f: !!document.querySelector("[data-news-filters]"), b: document.querySelectorAll("[data-news-filter]").length, i: document.querySelectorAll("[data-news-item]").length,
+      f: !!document.querySelector("[data-news-tabs]") && !!document.querySelector("[data-news-panel]"), b: document.querySelectorAll("[data-news-tab]").length, i: document.querySelectorAll("[data-news-item]").length,
     }));
     check("JS の部品に data-nav-* / data-news-* がある", parts.t && parts.n && parts.l && parts.f && parts.b >= 4 && parts.i >= 3, JSON.stringify(parts));
     await context.close();
