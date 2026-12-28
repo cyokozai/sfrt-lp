@@ -1,34 +1,31 @@
 /*
- * 芝山貨物鐵道輸送 LP
- * 色はブランドガイドラインの 4 色（赤錆・鋼灰・白・墨）が基本。
- * 赤錆は菱形・紋章の文字・社名、鋼灰は四隅の金具と地色。2 色を入れ替えるのは反転のときだけ。
- * 形はコンテナから取る。トップはコンテナの側面（赤錆地）、四角い印は四隅の金具、菱形の印は紋章の菱形。
+ * 芝山貨物鐵道輸送
+ * 色はブランドガイドラインの 4 色（赤錆・鋼灰・白・墨）が基本。役割で使い分ける。
+ *   赤錆: 社名・お問い合わせのボタン・メインビジュアルのキャッチの面・菱形の印
+ *   鋼灰: 本文の文字・ナビの帯・輸送状況の帯・特長の帯・フッターの地
+ * 菱形の印は紋章の菱形と同じ比（正方形を 45° に置いた形）。四隅の金具は紋章の中でだけ使う（ガイドライン 01・08）。
  */
 :root {
-  --rust: #B33A2A;        /* 赤錆: 社名・リンク・トップの地（白の文字と 5.91:1） */
-  --steel: #2F3A42;       /* 鋼灰: 本文の文字・金具・フッターの地（白と 11.64:1） */
+  --rust: #B33A2A;        /* 赤錆: 白の文字と 5.91:1。白地の上の文字として 5.91:1 */
+  --steel: #2F3A42;       /* 鋼灰: 白の文字と 11.64:1 */
   --white: #FFFFFF;
   --sumi: #111111;        /* 墨: 黒一色版（印刷） */
-  --paper: #ECEFF1;       /* 鋼灰を薄めた地（鋼灰の文字と 10.08:1、赤錆のリンクと 5.11:1） */
+  --tint: #F2F4F5;        /* お知らせの地。鋼灰の文字と 10.6:1 */
   --rule: #C5CCD2;
-  --muted: #4A5668;       /* 白地で 7.44:1、薄い地で 6.44:1 */
-  --on-steel-muted: #C9D0D6; /* 鋼灰の地で 7.47:1 */
+  --muted: #4A5668;       /* 白地で 7.44:1、--tint の地で 6.8:1 */
+  --on-dark-muted: #C9D0D6; /* 鋼灰の地で 7.47:1 */
+  --rule-on-dark: rgba(255, 255, 255, 0.25);
 
-  --font-ja: "Zen Kaku Gothic Antique", sans-serif;
-  --font-name: "Yuji Syuku", serif;
-  --font-en: "Libre Franklin", "Zen Kaku Gothic Antique", sans-serif;
+  --font-ja: "Zen Kaku Gothic Antique", sans-serif;   /* 案内・英名・数字（ガイドライン 06） */
+  --font-name: "Yuji Syuku", serif;                    /* 社名だけ */
 
   --wrap: 1120px;
   --gutter: 16px;
   --section-space: 56px;
-  --fitting: 20px;        /* 四隅の金具の大きさ */
-
-  /* コンテナの波板。赤錆より少し暗い縦の筋（白の文字と 6.5:1 以上） */
-  --corrugation: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8'%3E%3Crect x='0' y='0' width='4' height='8' fill='%23A33527'/%3E%3C/svg%3E");
 }
 
 @media (min-width: 768px) {
-  :root { --gutter: 32px; --section-space: 80px; --fitting: 28px; }
+  :root { --gutter: 32px; --section-space: 80px; }
 }
 @media (min-width: 1280px) {
   :root { --gutter: 40px; }
@@ -47,7 +44,6 @@ body {
   line-height: 1.8;
   color: var(--steel);
   background: var(--white);
-  overflow-x: clip;
   text-size-adjust: 100%;
 }
 
@@ -62,9 +58,9 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; }
 main:focus { outline: none; }
 
-/* 数字と英字は Libre Franklin */
+/* 数字（日付・電話番号・特長の番号）。書体は本文と同じ禅角ゴシック アンチックで、桁をそろえる */
 .num {
-  font-family: var(--font-en);
+  font-family: var(--font-ja);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -92,34 +88,45 @@ main:focus { outline: none; }
 /* 差し替え待ちの札（[ここに〇〇]） */
 .is-slot { color: var(--muted); }
 
-/* ---------- ヘッダー ---------- */
-.site-header {
-  border-bottom: 1px solid var(--rule);
-  background: var(--white);
+/* 地が暗い所（鋼灰・赤錆）。文字と札は白系、フォーカスの輪郭は白 */
+.status, .features, .hero-copy, .global-nav, .site-footer { color: var(--white); }
+.status .is-slot, .features .is-slot { color: var(--on-dark-muted); text-decoration: underline dashed; text-underline-offset: 0.25em; }
+.status :focus-visible, .features :focus-visible, .hero-copy :focus-visible, .global-nav :focus-visible, .site-footer :focus-visible { outline-color: var(--white); }
+.global-nav :focus-visible { outline-offset: -3px; }
+
+/* 菱形の印（紋章の菱形と同じ、正方形を 45° に置いた比。幅 = 高さ） */
+.section-head h2::before,
+.service-card h3::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: var(--rust);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 
-.header-inner {
+/* ---------- ヘッダー ---------- */
+.site-header { background: var(--white); }
+
+.header-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  column-gap: 32px;
+  gap: 8px 12px;
+  padding-block: 10px;
 }
 
-/* ロゴは英名なしの組み。高さ 44px で幅 202px（ロゴの最小幅 200px を下回らない） */
-.logo {
-  display: block;
-  flex: none;
-  padding-block: 12px;
-}
-.logo-img { height: 44px; width: auto; }
+/* ロゴは英名なしの組み。高さ 48px で幅 218.4px（ロゴの最小幅 200px に余裕を持たせる） */
+.logo { display: block; flex: none; }
+.logo-img { height: 48px; width: auto; }
 
 .nav-toggle {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 1px solid var(--steel);
   border-radius: 0;
   background: var(--white);
@@ -146,292 +153,307 @@ main:focus { outline: none; }
 .nav-toggle[aria-expanded="true"] .nav-toggle-icon { background: transparent; }
 .nav-toggle[aria-expanded="true"] .nav-toggle-icon::before { transform: translateY(6px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] .nav-toggle-icon::after { transform: translateY(-6px) rotate(-45deg); }
-
-.global-nav { flex-basis: 100%; }
-.js-enabled .global-nav:not(.is-open) { display: none; }
 html:not(.js-enabled) .nav-toggle { display: none; }
 
-.global-nav ul { border-top: 1px solid var(--rule); padding-block: 4px 12px; }
+/* 電話番号の札とお問い合わせ。狭い画面でもメニューの外に出しておく */
+.header-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-basis: 100%;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+.tel-plate { display: grid; line-height: 1.35; }
+.tel-label, .tel-hours { font-size: 0.75rem; color: var(--muted); }
+.tel-number { font-size: 1.0625rem; }
+.contact-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--rust);
+  color: var(--white);
+  font-weight: 700;
+  text-decoration: none;
+}
+.contact-button:hover { background: var(--steel); }
+
+/* ナビの帯（鋼灰） */
+.global-nav { background: var(--steel); }
+.js-enabled .global-nav:not([data-open]) { display: none; }
+.global-nav ul { padding-block: 4px; }
 .global-nav a {
   display: flex;
   align-items: center;
   min-height: 48px;
-  color: var(--steel);
+  color: var(--white);
   font-weight: 700;
   text-decoration: none;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule-on-dark);
 }
-.global-nav a:hover { color: var(--rust); text-decoration: underline; }
+.global-nav li:last-child a { border-bottom: 0; }
+.global-nav a:hover { text-decoration: underline; }
 
 @media (min-width: 1024px) {
-  .header-inner { flex-wrap: nowrap; }
-  .logo-img { height: 48px; }
+  .header-top { flex-wrap: nowrap; padding-block: 16px; }
+  .logo-img { height: 52px; }   /* 幅 236.6px */
   .nav-toggle { display: none; }
-  .global-nav { flex-basis: auto; }
-  .js-enabled .global-nav:not(.is-open) { display: block; }
-  .global-nav ul { display: flex; border-top: 0; padding: 0; }
-  .global-nav a {
-    min-height: 44px;
-    padding-inline: 12px;
-    border-bottom: 0;
-    font-size: 0.9375rem;
-  }
-  .global-nav li:last-child a { padding-right: 0; }
+  .header-contact { flex-basis: auto; padding-top: 0; border-top: 0; gap: 20px; }
+  .tel-plate { text-align: right; }
+  .tel-number { font-size: 1.25rem; }
+  .js-enabled .global-nav:not([data-open]) { display: block; }
+  .global-nav ul { display: grid; grid-template-columns: repeat(5, 1fr); padding-block: 0; }
+  .global-nav li { border-left: 1px solid var(--rule-on-dark); }
+  .global-nav li:last-child { border-right: 1px solid var(--rule-on-dark); }
+  .global-nav a { justify-content: center; min-height: 52px; border-bottom: 0; font-size: 0.9375rem; }
 }
 
-/* ---------- トップ（コンテナの側面） ---------- */
-.hero { padding-top: 24px; }
-
-/* 四隅の金具（鋼灰の正方形）・波板・赤錆の地を、1 つの要素の背景に重ねる */
-.container-side {
-  position: relative;
+/* ---------- メインビジュアル ---------- */
+/* 狭い画面はキャッチの面 → 絵の縦並び。広い画面は左にキャッチの面、右に横長の絵 */
+.hero { display: grid; }
+.hero-copy {
   display: grid;
-  gap: 24px;
-  padding: calc(var(--fitting) + 24px) calc(var(--fitting) + 16px);
-  color: var(--white);
-  background:
-    linear-gradient(var(--steel), var(--steel)) left top / var(--fitting) var(--fitting) no-repeat,
-    linear-gradient(var(--steel), var(--steel)) right top / var(--fitting) var(--fitting) no-repeat,
-    linear-gradient(var(--steel), var(--steel)) left bottom / var(--fitting) var(--fitting) no-repeat,
-    linear-gradient(var(--steel), var(--steel)) right bottom / var(--fitting) var(--fitting) no-repeat,
-    var(--corrugation) left top / 24px 8px repeat,
-    var(--rust);
+  align-content: center;
+  gap: 12px;
+  padding: 28px var(--gutter);
+  background: var(--rust);
 }
-.container-side :focus-visible { outline-color: var(--white); }
-
-/* 紋章と社名の組み。紋章のまわりの余白は紋章の幅の 1/4 以上（gap と padding で取る） */
-.hero-lockup {
-  --crest: clamp(88px, 22vw, 152px);
-  display: grid;
-  justify-items: start;
-  gap: calc(var(--crest) / 4);
-}
-.hero-crest { width: var(--crest); height: var(--crest); }
-.hero-name { display: grid; gap: 6px; }
 .hero-title {
   font-family: var(--font-name);
   font-weight: 400;
-  font-size: clamp(1.875rem, 0.6rem + 5.6vw, 4.25rem);   /* 幅 375 で 8 字が 1 行に収まる */
-  line-height: 1.12;
-  letter-spacing: 0.02em;
+  font-size: clamp(1.75rem, 1rem + 4vw, 2.125rem);   /* 幅 1024 の面（360px、内側 296px）でも 8 字が 1 行に収まる */
+  white-space: nowrap;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
 }
-.hero-en {
-  font-size: clamp(0.6875rem, 0.55rem + 0.5vw, 0.9375rem);
-  letter-spacing: 0.16em;
-  overflow-wrap: anywhere;
-}
-.hero-lead { font-size: 1.125rem; font-weight: 700; }
-.hero-plate {
-  justify-self: end;
+.hero-catch { font-size: clamp(1.25rem, 1rem + 1vw, 1.625rem); font-weight: 700; line-height: 1.5; }
+.hero-lead { font-size: 0.9375rem; }
+
+.hero-visual { position: relative; background: var(--white); }
+.hero-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+/* 差し替え用の絵は粗い絵として見せる（写真に替えたら is-placeholder と札を消す） */
+.is-placeholder { image-rendering: pixelated; }
+.placeholder-label {
+  position: absolute;
+  top: 12px;
+  left: 12px;
   padding: 2px 10px;
-  border: 2px solid var(--white);
-  font-family: var(--font-en);
+  background: var(--steel);
+  color: var(--white);
+  font-size: 0.8125rem;
   font-weight: 700;
-  font-size: 1.125rem;
-  letter-spacing: 0.24em;
-  line-height: 1.4;
 }
 
-@media (min-width: 768px) {
-  .hero { padding-top: 40px; }
-  .container-side { padding: calc(var(--fitting) + 40px) calc(var(--fitting) + 40px); }
-}
 @media (min-width: 1024px) {
-  .container-side { grid-template-columns: 1fr auto; align-items: end; column-gap: 48px; }
-  .hero-lockup { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; }
+  .hero { grid-template-columns: minmax(360px, 30%) 1fr; }
+  .hero-copy { padding: 40px 32px; }
+}
+
+/* ---------- 輸送状況の帯（鋼灰） ---------- */
+.status { background: var(--steel); padding-block: 24px; }
+.status-inner { display: grid; gap: 4px 32px; align-items: center; }
+.status-heading { font-size: 1.125rem; }
+.status-time { font-size: 0.875rem; color: var(--on-dark-muted); }
+.status-more {
+  justify-self: start;
+  margin-top: 8px;
+  padding: 6px 14px;
+  border: 1px dashed var(--on-dark-muted);
+  color: var(--on-dark-muted);
+  font-size: 0.875rem;
+}
+@media (min-width: 900px) {
+  .status-inner { grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; }
+  .status-heading { grid-row: 1 / 3; padding-right: 32px; border-right: 1px solid var(--rule-on-dark); }
+  .status-time { grid-column: 2; }
+  .status-body { grid-column: 2; }
+  .status-more { grid-column: 3; grid-row: 1 / 3; justify-self: end; margin-top: 0; }
 }
 
 /* ---------- 節 ---------- */
 .section { padding-block: var(--section-space) 0; }
-.section:last-child { padding-bottom: var(--section-space); }
+.section-tint { background: var(--tint); padding-bottom: var(--section-space); }
 
-/* 節の見出し。上の罫の左端に、四隅の金具と同じ正方形を置く */
 .section-head {
-  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 24px;
   margin-bottom: 24px;
-  padding-top: 20px;
-  border-top: 2px solid var(--steel);
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--steel);
 }
-.section-head::before {
-  content: "";
-  position: absolute;
-  top: -7px;
-  left: 0;
-  width: 12px;
-  height: 12px;
-  background: var(--steel);
-}
-.section-head h2 { font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem); }
-.section-note { font-size: 0.875rem; color: var(--muted); }
-
-/* お知らせ */
-.notice-list li {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 4px 16px;
-  padding-block: 14px;
-  border-bottom: 1px solid var(--rule);
-}
-.notice-list li:first-child { border-top: 1px solid var(--rule); }
-.notice-list li.is-slot { border-top-style: dashed; border-bottom-style: dashed; }
-@media (min-width: 768px) {
-  .notice-list li { grid-template-columns: 9em 1fr; }
-}
-
-/* 事業案内。見出しの印は紋章の菱形 */
-.business-grid { display: grid; gap: 32px; }
-.business {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  padding-top: 16px;
-  border-top: 1px solid var(--rule);
-}
-.business h3,
-.fleet h3 {
+.section-head h2 {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 1.1875rem;
+  gap: 12px;
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
 }
-.business h3::before,
-.fleet h3::before {
-  content: "";
-  flex: none;
-  width: 12px;
-  height: 16px;
-  background: var(--rust);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-}
-.business p { color: var(--muted); }
-@media (min-width: 900px) {
-  .business-grid { grid-template-columns: repeat(3, 1fr); gap: 40px; }
-}
+.section-note { font-size: 0.875rem; color: var(--muted); }
 
-/* 輸送網。狭い画面では縦、広い画面では横に駅を並べ、鋼灰の線でつなぐ */
-.route {
-  display: grid;
-  gap: 0;
-  padding: 8px 0;
-}
-.route li {
-  position: relative;
-  padding: 10px 0 10px 36px;
+/* お知らせ: 種別の切り替え（ボタン群）と、日付・種別ラベル・見出しの行 */
+.news-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.news-filter {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--steel);
+  border-radius: 0;
+  background: var(--white);
+  color: var(--steel);
+  font: inherit;
   font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
 }
-.route li::before {
-  content: "";
-  position: absolute;
-  left: 7px;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: var(--steel);
+.news-filter[aria-pressed="true"] { background: var(--steel); color: var(--white); }
+.news-filter:hover { text-decoration: underline; }
+
+.news-list { background: var(--white); }
+.news-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--rule);
 }
-.route li:first-child::before { top: 50%; }
-.route li:last-child::before { bottom: 50%; }
-.route li::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: calc(50% - 9px);
-  width: 18px;
-  height: 18px;
-  background: var(--rust);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+.news-title { grid-column: 1 / -1; }
+.news-label {
+  justify-self: start;
+  min-width: 9.5em;
+  padding: 1px 8px;
+  border: 1px solid var(--steel);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: center;
 }
-.route-note { margin-top: 8px; font-size: 0.875rem; color: var(--muted); }
+.news-label-notice { background: var(--steel); color: var(--white); }
+.news-label-release { background: var(--rust); border-color: var(--rust); color: var(--white); }
+.news-label-timetable { background: var(--white); color: var(--steel); }
 @media (min-width: 768px) {
-  .route { grid-template-columns: repeat(4, 1fr); padding-top: 0; }
-  .route li { padding: 32px 8px 0 0; text-align: left; }
-  .route li::before { left: 0; right: 0; top: 7px; bottom: auto; width: auto; height: 4px; }
-  .route li:first-child::before { top: 7px; left: 9px; }
-  .route li:last-child::before { bottom: auto; right: auto; width: 9px; }
-  .route li::after { top: 0; }
+  .news-item { grid-template-columns: 9em auto 1fr; }
+  .news-title { grid-column: auto; }
 }
 
-/* 車両・コンテナ */
-.fleet-grid { display: grid; gap: 32px; }
-.fleet {
+/* サービスのご案内 */
+.service-grid { display: grid; gap: 20px; }
+.service-card {
   display: grid;
   align-content: start;
-  gap: 8px;
-  padding-top: 16px;
-  border-top: 1px solid var(--rule);
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--steel);
 }
-.fleet p { color: var(--muted); }
-.spec div {
-  display: grid;
-  grid-template-columns: 5em 1fr;
-  gap: 16px;
-  padding-block: 8px;
-  border-bottom: 1px dashed var(--rule);
-}
-.spec dt { font-weight: 700; }
+.service-card h3 { display: flex; align-items: flex-start; gap: 10px; font-size: 1.1875rem; }
+.service-card h3::before { margin-top: 0.45em; }
 @media (min-width: 768px) {
-  .fleet-grid { grid-template-columns: repeat(2, 1fr); gap: 40px; }
+  .service-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+}
+@media (min-width: 1200px) {
+  .service-grid { grid-template-columns: repeat(4, 1fr); }
 }
 
-/* 会社案内 */
-.about-table div {
+/* ---------- 貨物鉄道の特長（鋼灰の全面の帯） ---------- */
+.features {
+  margin-top: var(--section-space);
+  padding-block: var(--section-space);
+  background: var(--steel);
+}
+.features-heading { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem); text-align: center; }
+.features-lead { margin-top: 8px; text-align: center; color: var(--on-dark-muted); }
+.feature-list { display: grid; gap: 28px; margin-top: 40px; }
+.feature { display: grid; align-content: start; gap: 10px; padding-top: 16px; border-top: 1px solid var(--rule-on-dark); }
+.feature h3 { display: grid; gap: 6px; font-size: 1.1875rem; }
+.feature-no {
+  justify-self: start;
+  padding-bottom: 4px;
+  border-bottom: 3px solid var(--rust);
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+.feature p { color: var(--on-dark-muted); }
+@media (min-width: 768px) {
+  .feature-list { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+}
+@media (min-width: 1200px) {
+  .feature-list { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* 会社情報 */
+.company-table div,
+.contact-table div {
   display: grid;
   grid-template-columns: 6em 1fr;
   gap: 16px;
   padding-block: 12px;
   border-bottom: 1px solid var(--rule);
 }
-.about-table div:first-child { border-top: 1px solid var(--rule); }
-.about-table dt { font-weight: 700; }
-.about-table dd { overflow-wrap: anywhere; }
+.company-table div:first-child,
+.contact-table div:first-child { border-top: 1px solid var(--rule); }
+.company-table dt,
+.contact-table dt { font-weight: 700; }
+.company-table dd { overflow-wrap: anywhere; }
 @media (min-width: 900px) {
-  .about-table { max-width: 760px; }
+  .company-table { max-width: 760px; }
 }
 
-/* ---------- フッター（鋼灰の地。ロゴは鋼灰地・反転） ---------- */
-.site-footer {
-  background: var(--steel);
-  color: var(--white);
-  padding-block: 48px 32px;
+/* 採用情報とお問い合わせ（広い画面は横に並べる） */
+.info-grid { display: grid; column-gap: 56px; padding-bottom: var(--section-space); }
+.info-block .section-note { margin-top: 12px; }
+@media (min-width: 900px) {
+  .info-grid { grid-template-columns: 1fr 1fr; }
 }
-.site-footer :focus-visible { outline-color: var(--white); }
+
+/* ---------- フッター（鋼灰の地。大きなサイトマップ、ロゴは鋼灰地・反転） ---------- */
+.site-footer { background: var(--steel); padding-block: 48px 32px; }
 .site-footer a { color: var(--white); }
-.footer-inner { display: grid; gap: 32px; }
-.footer-brand { display: grid; gap: 8px; justify-items: start; }
-.logo-footer { margin-bottom: 8px; }
-.logo-footer .logo-img { height: 52px; }   /* 幅 239px */
-.footer-heading { font-size: 1.125rem; }
-.footer-brand p { color: var(--on-steel-muted); }
-.footer-nav ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
-.footer-nav a {
+.sitemap-list { display: grid; gap: 16px 32px; }
+.sitemap-list > li { display: grid; align-content: start; }
+.sitemap-top {
   display: flex;
   align-items: center;
   min-height: 44px;
-  color: var(--white);
   font-weight: 700;
-  font-size: 0.9375rem;
   text-decoration: none;
 }
-.footer-nav a:hover { text-decoration: underline; }
-/* ページの一番下。架空の会社であることの表示と著作権表示 */
+.sitemap-list ul a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-left: 12px;
+  color: var(--on-dark-muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.site-footer a:hover { text-decoration: underline; }
+@media (min-width: 768px) {
+  .sitemap-list { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .sitemap-list { grid-template-columns: repeat(4, 1fr); }
+}
+
 .footer-bottom {
   display: grid;
-  gap: 4px;
+  gap: 16px;
+  margin-top: 32px;
   padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.25);
-  font-size: 0.875rem;
-  color: var(--on-steel-muted);
+  border-top: 1px solid var(--rule-on-dark);
 }
-.copyright { font-family: var(--font-en); font-weight: 600; font-size: 0.8125rem; }
+.logo-footer { justify-self: start; }
+.logo-footer .logo-img { height: 50px; }   /* 幅 227.8px */
+.logo-print { display: none; }
+.footer-note { font-size: 0.875rem; color: var(--on-dark-muted); }
+.copyright { font-family: var(--font-ja); font-size: 0.8125rem; }
 @media (min-width: 900px) {
-  .footer-inner { grid-template-columns: 1fr 1fr; column-gap: 56px; }
-  .footer-nav { padding-top: 12px; }
-  .footer-nav ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .footer-bottom { grid-column: 1 / -1; }
+  .footer-bottom { grid-template-columns: auto 1fr; align-items: center; column-gap: 48px; }
+  .footer-note { text-align: right; }
 }
 
 /* ---------- 動きを減らす設定 ---------- */
@@ -441,6 +463,10 @@ html:not(.js-enabled) .nav-toggle { display: none; }
 }
 
 @media print {
-  .nav-toggle, .skip-link { display: none !important; }
-  .site-footer { background: none; color: var(--sumi); }
+  .nav-toggle, .skip-link, .news-filters { display: none !important; }
+  /* 背景の色は紙に出ないので、地を外して文字を墨にする（白の文字・白抜きのロゴを紙に残さない） */
+  body * { color: var(--sumi) !important; background-color: transparent !important; }
+  .js-enabled .global-nav:not([data-open]) { display: block !important; }
+  .logo-screen { display: none !important; }
+  .logo-print { display: block !important; }
 }

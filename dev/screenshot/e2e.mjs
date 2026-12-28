@@ -46,7 +46,7 @@ const unusedCustomProps = (css) => [...css.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map
   .filter((n, i, a) => a.indexOf(n) === i && !new RegExp(`var\\(${n}[,)]`).test(css));
 
 // 芝山貨物として作った数字が無いか。札（[ここに…]）、特長の番号（01〜03）、CO2 の 2 を除いて、数字が残っていれば返す
-const madeUpNumbers = (text) => text.replace(/\[[^\]]*\]/g, "").replace(/\b0[1-3]\b/g, "").replace(/CO2|CO₂/g, "").match(/[0-9０-９]+/g) ?? [];
+const madeUpNumbers = (text) => text.replace(/\[[^\]]*\]/g, "").replace(/\b0[1-3]\b/g, "").replace(/CO\s*[2₂]/g, "").match(/[0-9０-９]+/g) ?? [];
 
 const browser = await chromium.launch();
 
@@ -217,6 +217,21 @@ try {
         return hit;
       });
       check("対照: 絵の上に文字を置くと、重なりとして検出できる", control);
+    }
+    await context.close();
+  }
+
+  // 社名（h1）は 1 行で、面からはみ出さない。面が一番狭くなる 1024 と、375・1280 で見る
+  for (const width of [375, 1024, 1280]) {
+    const { context, page } = await open({ viewport: { width, height: 900 } });
+    await page.evaluate(() => document.fonts.ready);
+    const measure = () => page.evaluate(() => { const h = document.querySelector("h1"); const img = document.querySelector("#hero img").getBoundingClientRect(); const r = h.getBoundingClientRect(); const limit = img.left > r.left ? img.left : window.innerWidth; const lh = parseFloat(getComputedStyle(h).lineHeight); return { lines: Math.round(r.height / lh), fits: h.scrollWidth <= h.clientWidth + 0.5 && r.right <= limit + 0.5, right: Math.round(r.right), limit: Math.round(limit) }; });
+    const t = await measure();
+    check(`${width}: 社名（h1）は 1 行で、キャッチの面からはみ出さない`, t.lines === 1 && t.fits, JSON.stringify(t));
+    if (width === 1024) {
+      await page.addStyleTag({ content: "h1 { font-size: 3rem !important; }" });
+      const c = await measure();
+      check("対照: h1 を 3rem にすると、はみ出し（絵にかかる）として検出する", !(c.lines === 1 && c.fits), JSON.stringify(c));
     }
     await context.close();
   }

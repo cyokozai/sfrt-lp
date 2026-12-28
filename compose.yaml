@@ -49,3 +49,16 @@ services:
     volumes:
       - ${BRAND_GUIDE:-/dev/null}:/brand/guide.html:ro
       - ./public:/out
+
+  # 差し替え用の絵（dev/placeholders/*.svg）を 192×108 の PNG にして public/hero/ に書く
+  # docker compose --profile screenshot run --rm --build images
+  images:
+    profiles: ["screenshot"]
+    build: ./dev/screenshot
+    image: sfrt-lp-devtools
+    command: ["node", "images.mjs"]
+    environment:
+      LANG: C.UTF-8
+    volumes:
+      - ./dev/placeholders:/placeholders:ro
+      - ./public:/out
