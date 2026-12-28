@@ -1,0 +1,473 @@
+/*
+ * 芝山貨物鐵道輸送
+ * 色はブランドガイドラインの 4 色（赤錆・鋼灰・白・墨）が基本。役割で使い分ける。
+ *   赤錆: 社名・お問い合わせのボタン・メインビジュアルのキャッチの面・菱形の印
+ *   鋼灰: 本文の文字・ナビの帯・輸送状況の帯・特長の帯・フッターの地
+ * 菱形の印は紋章の菱形と同じ比（正方形を 45° に置いた形）。四隅の金具は紋章の中でだけ使う（ガイドライン 01・08）。
+ */
+:root {
+  --rust: #B33A2A;        /* 赤錆: 白の文字と 5.91:1。白地の上の文字として 5.91:1 */
+  --steel: #2F3A42;       /* 鋼灰: 白の文字と 11.64:1 */
+  --white: #FFFFFF;
+  --sumi: #111111;        /* 墨: 黒一色版（印刷） */
+  --tint: #F2F4F5;        /* お知らせの地。鋼灰の文字と 10.6:1 */
+  --rule: #C5CCD2;
+  --muted: #4A5668;       /* 白地で 7.44:1、--tint の地で 6.8:1 */
+  --on-dark-muted: #C9D0D6; /* 鋼灰の地で 7.47:1 */
+  --rule-on-dark: rgba(255, 255, 255, 0.25);
+
+  --font-ja: "Zen Kaku Gothic Antique", sans-serif;   /* 案内・英名・数字（ガイドライン 06） */
+  --font-name: "Yuji Syuku", serif;                    /* 社名だけ */
+
+  --wrap: 1120px;
+  --gutter: 16px;
+  --section-space: 56px;
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: 32px; --section-space: 80px; }
+}
+@media (min-width: 1280px) {
+  :root { --gutter: 40px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-ja);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--steel);
+  background: var(--white);
+  text-size-adjust: 100%;
+}
+
+h1, h2, h3 { font-weight: 700; line-height: 1.4; }
+
+img { display: block; max-width: 100%; height: auto; }
+[hidden] { display: none !important; }
+
+a { color: var(--rust); text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; }
+main:focus { outline: none; }
+
+/* 数字（日付・電話番号・特長の番号）。書体は本文と同じ禅角ゴシック アンチックで、桁をそろえる */
+.num {
+  font-family: var(--font-ja);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* すべての節で左端をそろえるための共通の枠 */
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wrap) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 100;
+  padding: 12px 16px;
+  background: var(--steel);
+  color: var(--white);
+  font-weight: 700;
+}
+.skip-link:focus { top: 8px; }
+
+/* 差し替え待ちの札（[ここに〇〇]） */
+.is-slot { color: var(--muted); }
+
+/* 地が暗い所（鋼灰・赤錆）。文字と札は白系、フォーカスの輪郭は白 */
+.status, .features, .hero-copy, .global-nav, .site-footer { color: var(--white); }
+.status .is-slot, .features .is-slot { color: var(--on-dark-muted); text-decoration: underline dashed; text-underline-offset: 0.25em; }
+.status :focus-visible, .features :focus-visible, .hero-copy :focus-visible, .global-nav :focus-visible, .site-footer :focus-visible { outline-color: var(--white); }
+.global-nav :focus-visible { outline-offset: -3px; }
+
+/* 菱形の印（紋章の菱形と同じ、正方形を 45° に置いた比。幅 = 高さ） */
+.section-head h2::before,
+.service-card h3::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: var(--rust);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* ---------- ヘッダー ---------- */
+.site-header { background: var(--white); }
+
+.header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-block: 10px;
+}
+
+/* ロゴは英名なしの組み。高さ 48px で幅 218.4px（ロゴの最小幅 200px に余裕を持たせる） */
+.logo { display: block; flex: none; }
+.logo-img { height: 48px; width: auto; }
+
+.nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--steel);
+  border-radius: 0;
+  background: var(--white);
+  color: var(--steel);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.nav-toggle-icon,
+.nav-toggle-icon::before,
+.nav-toggle-icon::after {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  transition: transform 0.2s;
+}
+.nav-toggle-icon { position: relative; }
+.nav-toggle-icon::before,
+.nav-toggle-icon::after { content: ""; position: absolute; left: 0; }
+.nav-toggle-icon::before { top: -6px; }
+.nav-toggle-icon::after { top: 6px; }
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon { background: transparent; }
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon::before { transform: translateY(6px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon::after { transform: translateY(-6px) rotate(-45deg); }
+html:not(.js-enabled) .nav-toggle { display: none; }
+
+/* 電話番号の札とお問い合わせ。狭い画面でもメニューの外に出しておく */
+.header-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-basis: 100%;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+.tel-plate { display: grid; line-height: 1.35; }
+.tel-label, .tel-hours { font-size: 0.75rem; color: var(--muted); }
+.tel-number { font-size: 1.0625rem; }
+.contact-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--rust);
+  color: var(--white);
+  font-weight: 700;
+  text-decoration: none;
+}
+.contact-button:hover { background: var(--steel); }
+
+/* ナビの帯（鋼灰） */
+.global-nav { background: var(--steel); }
+.js-enabled .global-nav:not([data-open]) { display: none; }
+.global-nav ul { padding-block: 4px; }
+.global-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--white);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule-on-dark);
+}
+.global-nav li:last-child a { border-bottom: 0; }
+.global-nav a:hover { text-decoration: underline; }
+
+@media (min-width: 1024px) {
+  .header-top { flex-wrap: nowrap; padding-block: 16px; }
+  .logo-img { height: 52px; }   /* 幅 236.6px */
+  .nav-toggle { display: none; }
+  .header-contact { flex-basis: auto; padding-top: 0; border-top: 0; gap: 20px; }
+  .tel-plate { text-align: right; }
+  .tel-number { font-size: 1.25rem; }
+  .js-enabled .global-nav:not([data-open]) { display: block; }
+  .global-nav ul { display: grid; grid-template-columns: repeat(5, 1fr); padding-block: 0; }
+  .global-nav li { border-left: 1px solid var(--rule-on-dark); }
+  .global-nav li:last-child { border-right: 1px solid var(--rule-on-dark); }
+  .global-nav a { justify-content: center; min-height: 52px; border-bottom: 0; font-size: 0.9375rem; }
+}
+
+/* ---------- メインビジュアル ---------- */
+/* 狭い画面はキャッチの面 → 絵の縦並び。広い画面は左にキャッチの面、右に横長の絵 */
+.hero { display: grid; }
+.hero-copy {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  padding: 28px var(--gutter);
+  background: var(--rust);
+}
+.hero-title {
+  font-family: var(--font-name);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1rem + 4vw, 2.125rem);   /* 幅 1024 の面（360px、内側 296px）でも 8 字が 1 行に収まる */
+  white-space: nowrap;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+/* 語の途中で折らず、HTML の <wbr>（「、」の後）でだけ折る。幅 1024 の面（内側 296px）でも後半の 11 字が 1 行に収まる大きさ */
+.hero-catch { font-size: clamp(1.25rem, 0.9rem + 1vw, 1.5rem); font-weight: 700; line-height: 1.5; word-break: keep-all; }
+.hero-lead { font-size: 0.9375rem; }
+
+.hero-visual { position: relative; background: var(--white); }
+.hero-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+/* 差し替え用の絵は粗い絵として見せる（写真に替えたら is-placeholder と札を消す） */
+.is-placeholder { image-rendering: pixelated; }
+.placeholder-label {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 2px 10px;
+  background: var(--steel);
+  color: var(--white);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+@media (min-width: 1024px) {
+  .hero { grid-template-columns: minmax(360px, 30%) 1fr; }
+  .hero-copy { padding: 40px 32px; }
+}
+
+/* ---------- 輸送状況の帯（鋼灰） ---------- */
+.status { background: var(--steel); padding-block: 24px; }
+.status-inner { display: grid; gap: 4px 32px; align-items: center; }
+.status-heading { font-size: 1.125rem; }
+.status-time { font-size: 0.875rem; color: var(--on-dark-muted); }
+.status-more {
+  justify-self: start;
+  margin-top: 8px;
+  padding: 6px 14px;
+  border: 1px dashed var(--on-dark-muted);
+  color: var(--on-dark-muted);
+  font-size: 0.875rem;
+}
+@media (min-width: 900px) {
+  .status-inner { grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; }
+  .status-heading { grid-row: 1 / 3; padding-right: 32px; border-right: 1px solid var(--rule-on-dark); }
+  .status-time { grid-column: 2; }
+  .status-body { grid-column: 2; }
+  .status-more { grid-column: 3; grid-row: 1 / 3; justify-self: end; margin-top: 0; }
+}
+
+/* ---------- 節 ---------- */
+.section { padding-block: var(--section-space) 0; }
+.section-tint { background: var(--tint); padding-bottom: var(--section-space); }
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--steel);
+}
+.section-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+}
+.section-note { font-size: 0.875rem; color: var(--muted); }
+
+/* お知らせ: 種別のタブと、日付・種別ラベル・見出しの行 */
+.news-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--steel); }
+.news-tab {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--steel);
+  border-radius: 0;
+  background: var(--white);
+  color: var(--steel);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.news-tab[aria-selected="true"] { background: var(--steel); color: var(--white); }
+.news-tab:hover { text-decoration: underline; }
+
+.news-list { background: var(--white); }
+.news-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.news-title { grid-column: 1 / -1; }
+.news-label {
+  justify-self: start;
+  min-width: 9.5em;
+  padding: 1px 8px;
+  border: 1px solid var(--steel);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: center;
+}
+.news-label-notice { background: var(--steel); color: var(--white); }
+.news-label-release { background: var(--rust); border-color: var(--rust); color: var(--white); }
+.news-label-timetable { background: var(--white); color: var(--steel); }
+@media (min-width: 768px) {
+  .news-item { grid-template-columns: 9em auto 1fr; }
+  .news-title { grid-column: auto; }
+}
+
+/* サービスのご案内 */
+.service-grid { display: grid; gap: 20px; }
+.service-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--steel);
+}
+.service-card h3 { display: flex; align-items: flex-start; gap: 10px; font-size: 1.1875rem; }
+.service-card h3::before { margin-top: 0.45em; }
+@media (min-width: 768px) {
+  .service-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+}
+@media (min-width: 1200px) {
+  .service-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ---------- 貨物鉄道の特長（鋼灰の全面の帯） ---------- */
+.features {
+  margin-top: var(--section-space);
+  padding-block: var(--section-space);
+  background: var(--steel);
+}
+.features-heading { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem); text-align: center; }
+.features-lead { margin-top: 8px; text-align: center; color: var(--on-dark-muted); }
+.feature-list { display: grid; gap: 28px; margin-top: 40px; }
+.feature { display: grid; align-content: start; gap: 10px; padding-top: 16px; border-top: 1px solid var(--rule-on-dark); }
+.feature h3 { display: grid; gap: 6px; font-size: 1.1875rem; }
+.feature-no {
+  justify-self: start;
+  padding-bottom: 4px;
+  border-bottom: 3px solid var(--rust);
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+.feature p { color: var(--on-dark-muted); }
+@media (min-width: 768px) {
+  .feature-list { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+}
+@media (min-width: 1200px) {
+  .feature-list { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* 会社情報 */
+.company-table div,
+.contact-table div {
+  display: grid;
+  grid-template-columns: 6em 1fr;
+  gap: 16px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.company-table div:first-child,
+.contact-table div:first-child { border-top: 1px solid var(--rule); }
+.company-table dt,
+.contact-table dt { font-weight: 700; }
+.company-table dd { overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+  .company-table { max-width: 760px; }
+}
+
+/* 採用情報とお問い合わせ（広い画面は横に並べる） */
+.info-grid { display: grid; column-gap: 56px; padding-bottom: var(--section-space); }
+.info-block .section-note { margin-top: 12px; }
+@media (min-width: 900px) {
+  .info-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- フッター（鋼灰の地。大きなサイトマップ、ロゴは鋼灰地・反転） ---------- */
+.site-footer { background: var(--steel); padding-block: 48px 32px; }
+.site-footer a { color: var(--white); }
+.sitemap-list { display: grid; gap: 16px 32px; }
+.sitemap-list > li { display: grid; align-content: start; }
+.sitemap-top {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.sitemap-list ul a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-left: 12px;
+  color: var(--on-dark-muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.site-footer a:hover { text-decoration: underline; }
+@media (min-width: 768px) {
+  .sitemap-list { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .sitemap-list { grid-template-columns: repeat(4, 1fr); }
+}
+
+.footer-bottom {
+  display: grid;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule-on-dark);
+}
+.logo-footer { justify-self: start; }
+.logo-footer .logo-img { height: 50px; }   /* 幅 227.8px */
+.logo-print { display: none; }
+.footer-note { font-size: 0.875rem; color: var(--on-dark-muted); }
+.copyright { font-family: var(--font-ja); font-size: 0.8125rem; }
+@media (min-width: 900px) {
+  .footer-bottom { grid-template-columns: auto 1fr; align-items: center; column-gap: 48px; }
+  .footer-note { text-align: right; }
+}
+
+/* ---------- 動きを減らす設定 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+@media print {
+  .nav-toggle, .skip-link, .news-tabs { display: none !important; }
+  /* 背景の色は紙に出ないので、地を外して文字を墨にする（白の文字・白抜きのロゴを紙に残さない） */
+  body * { color: var(--sumi) !important; background-color: transparent !important; }
+  .js-enabled .global-nav:not([data-open]) { display: block !important; }
+  .logo-screen { display: none !important; }
+  .logo-print { display: block !important; }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "sfrt-site",
+  "version": "1.0.0",
+  "description": "架空の貨物鉄道会社「芝山貨物鐵道輸送（SFRT）」のホームページ。実在の団体・事業とは関係ありません。",
+  "private": true,
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

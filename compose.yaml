@@ -1,0 +1,64 @@
+services:
+  # サービス名を web にすると、Chromium から http://web/ が接続拒否になった（元のサイトでの記録。原因は未調査）ので caddy にしている
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./public:/srv:ro
+
+  # 幅 375 / 768 / 1280 で撮る: docker compose --profile screenshot run --rm --build screenshot
+  screenshot:
+    profiles: ["screenshot"]
+    build: ./dev/screenshot
+    image: sfrt-lp-devtools
+    depends_on:
+      - caddy
+    environment:
+      LANG: C.UTF-8
+      BASE_URL: http://caddy
+    volumes:
+      - ./public:/srv:ro
+      - ./screenshots:/out
+
+  # ページの検査: docker compose --profile screenshot run --rm --build e2e
+  e2e:
+    profiles: ["screenshot"]
+    build: ./dev/screenshot
+    image: sfrt-lp-devtools
+    command: ["node", "e2e.mjs"]
+    depends_on:
+      - caddy
+    environment:
+      LANG: C.UTF-8
+      BASE_URL: http://caddy
+    volumes:
+      # 本番のヘッダー（headers.set）と Caddy の応答を照らすために読む
+      - ./src/worker.js:/worker/worker.js:ro
+
+  # ブランドガイドラインから紋章の SVG とロゴの PNG を書き出す（README の「紋章とロゴ」）
+  # BRAND_GUIDE=<GuideFreight.dc.html の絶対パス> docker compose --profile screenshot run --rm --build brand
+  brand:
+    profiles: ["screenshot"]
+    build: ./dev/screenshot
+    image: sfrt-lp-devtools
+    command: ["node", "brand.mjs"]
+    environment:
+      LANG: C.UTF-8
+    volumes:
+      - ${BRAND_GUIDE:-/dev/null}:/brand/guide.html:ro
+      - ./public:/out
+
+  # 差し替え用の絵（dev/placeholders/*.svg）を 192×108 の PNG にして public/hero/ に書く
+  # docker compose --profile screenshot run --rm --build images
+  images:
+    profiles: ["screenshot"]
+    build: ./dev/screenshot
+    image: sfrt-lp-devtools
+    command: ["node", "images.mjs"]
+    environment:
+      LANG: C.UTF-8
+    volumes:
+      - ./dev/placeholders:/placeholders:ro
+      - ./public:/out

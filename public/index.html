@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>芝山貨物鐵道輸送（SFRT）</title>
+<meta name="description" content="芝山貨物鐵道輸送（SFRT）は、コンテナ輸送と車扱輸送で荷物を鉄道で運ぶ架空の貨物鉄道会社です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+Antique:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="crest.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="main.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">本文へスキップ</a>
+
+<header class="site-header">
+  <div class="wrap header-top">
+    <a class="logo" href="./" aria-label="芝山貨物鐵道輸送 トップページへ">
+      <img class="logo-img" data-logo src="logo-color.png" alt="芝山貨物鐵道輸送" width="2148" height="472">
+    </a>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="global-nav-list" aria-label="メニューを開く">
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+      <span data-nav-label>メニュー</span>
+    </button>
+    <div class="header-contact">
+      <p class="tel-plate">
+        <span class="tel-label">お電話でのお問い合わせ</span>
+        <span class="tel-number num is-slot">[ここに電話番号]</span>
+        <span class="tel-hours">受付時間 <span class="is-slot">[ここに受付時間]</span></span>
+      </p>
+      <a class="contact-button" href="#contact">お問い合わせ</a>
+    </div>
+  </div>
+  <nav class="global-nav" data-nav aria-label="グローバルナビゲーション">
+    <ul id="global-nav-list" class="wrap">
+      <li><a href="#service">サービスのご案内</a></li>
+      <li><a href="#features">貨物鉄道の特長</a></li>
+      <li><a href="#safety">安全への取り組み</a></li>
+      <li><a href="#company">会社情報</a></li>
+      <li><a href="#recruit">採用情報</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main-content" tabindex="-1">
+  <!-- メインビジュアル。写真はまだ無いので差し替え用の絵で場所を取る。キャッチは写真の上に重ねず、隣の鋼灰の面に置く -->
+  <section class="hero" id="hero" aria-labelledby="hero-heading">
+    <div class="hero-copy">
+      <h1 id="hero-heading" class="hero-title">芝山貨物鐵道輸送</h1>
+      <p class="hero-catch">荷物を、<wbr>鉄道でまとめて遠くへ。</p>
+      <p class="hero-lead">コンテナ輸送と車扱輸送で、戸口から戸口までお届けします。</p>
+    </div>
+    <figure class="hero-visual">
+      <!-- 写真に替えたら、is-placeholder と「写真準備中」の札を消す -->
+      <img class="hero-img is-placeholder" src="hero/train-placeholder.png" width="192" height="108" alt="コンテナを積んだ貨物列車の絵（写真の差し替え用）" fetchpriority="high">
+      <figcaption class="placeholder-label" data-placeholder-label>写真準備中</figcaption>
+    </figure>
+  </section>
+
+  <section class="status" id="status" aria-labelledby="status-heading">
+    <div class="wrap status-inner">
+      <h2 id="status-heading" class="status-heading">現在の輸送状況</h2>
+      <p class="status-time"><span class="num is-slot">[ここに日時]</span> 現在</p>
+      <p class="status-body is-slot">[ここに輸送状況]</p>
+      <!-- リンク先が無いので href を持たせない -->
+      <a class="status-more">詳しく見る（準備中）</a>
+    </div>
+  </section>
+
+  <section class="section section-tint" id="news" aria-labelledby="news-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="news-heading">お知らせ</h2>
+        <p class="section-note">お知らせの本文は準備中です。</p>
+      </div>
+      <!-- JS が無いときは出さず、全件を見せる。JS が行の一覧に tabpanel の役割を付ける -->
+      <div class="news-tabs" role="tablist" aria-label="お知らせの種別" data-news-tabs hidden>
+        <button type="button" role="tab" class="news-tab" id="news-tab-all" data-news-tab="all" aria-selected="true" aria-controls="news-panel">すべて</button>
+        <button type="button" role="tab" class="news-tab" id="news-tab-notice" data-news-tab="notice" aria-selected="false" aria-controls="news-panel">お知らせ</button>
+        <button type="button" role="tab" class="news-tab" id="news-tab-release" data-news-tab="release" aria-selected="false" aria-controls="news-panel">ニュースリリース</button>
+        <button type="button" role="tab" class="news-tab" id="news-tab-timetable" data-news-tab="timetable" aria-selected="false" aria-controls="news-panel">ダイヤ改正</button>
+      </div>
+      <div id="news-panel" data-news-panel>
+        <ul class="news-list">
+          <li class="news-item" data-news-item data-news-kind="notice">
+            <span class="num is-slot">[ここに日付]</span>
+            <span class="news-label news-label-notice" data-news-label>お知らせ</span>
+            <span class="news-title is-slot">[ここにお知らせの見出し]</span>
+          </li>
+          <li class="news-item" data-news-item data-news-kind="release">
+            <span class="num is-slot">[ここに日付]</span>
+            <span class="news-label news-label-release" data-news-label>ニュースリリース</span>
+            <span class="news-title is-slot">[ここにニュースリリースの見出し]</span>
+          </li>
+          <li class="news-item" data-news-item data-news-kind="timetable">
+            <span class="num is-slot">[ここに日付]</span>
+            <span class="news-label news-label-timetable" data-news-label>ダイヤ改正</span>
+            <span class="news-title is-slot">[ここにダイヤ改正の見出し]</span>
+          </li>
+          <li class="news-item" data-news-item data-news-kind="notice">
+            <span class="num is-slot">[ここに日付]</span>
+            <span class="news-label news-label-notice" data-news-label>お知らせ</span>
+            <span class="news-title is-slot">[ここにお知らせの見出し]</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="service" aria-labelledby="service-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="service-heading">サービスのご案内</h2>
+        <p class="section-note">お申し込みは、お電話かお問い合わせ窓口で承ります。</p>
+      </div>
+      <div class="service-grid">
+        <article class="service-card" id="service-container" aria-labelledby="service-container-heading">
+          <h3 id="service-container-heading">コンテナ輸送</h3>
+          <p>荷物をコンテナに積み、貨物列車で運びます。駅の前後はトラックが受け持つ複合一貫輸送で、戸口から戸口までお届けします。</p>
+          <p class="section-note">詳しいご案内は準備中です。</p>
+        </article>
+        <article class="service-card" id="service-wagon" aria-labelledby="service-wagon-heading">
+          <h3 id="service-wagon-heading">車扱輸送</h3>
+          <p>貨車を貸し切り、荷物に合った貨車でまとまった量を運びます。</p>
+          <p class="section-note">詳しいご案内は準備中です。</p>
+        </article>
+        <article class="service-card" id="service-size" aria-labelledby="service-size-heading">
+          <h3 id="service-size-heading">コンテナのサイズ・種類</h3>
+          <p>お使いいただけるコンテナの大きさと種類をご案内します。</p>
+          <p class="section-note">寸法と種類の一覧は準備中です。</p>
+        </article>
+        <article class="service-card" id="service-fare" aria-labelledby="service-fare-heading">
+          <h3 id="service-fare-heading">時刻・料金・輸送日数</h3>
+          <p>貨物列車の時刻、料金の目安、お届けまでの日数をご案内します。</p>
+          <p class="section-note">時刻表と料金表は準備中です。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 鋼灰の全面の帯。数字は芝山貨物としては作らず、札にしてある -->
+  <section class="features" id="features" aria-labelledby="features-heading">
+    <div class="wrap">
+      <h2 id="features-heading" class="features-heading">貨物鉄道の特長</h2>
+      <p class="features-lead">トラックや船とつなぎながら、長い距離を鉄道で運びます。</p>
+      <ol class="feature-list">
+        <li class="feature">
+          <h3><span class="feature-no num">01</span> <span>一度に大量に運べる</span></h3>
+          <p>貨物列車ひと編成で、トラック <span class="is-slot">[ここに台数]</span> 台分の荷物を運べます。</p>
+        </li>
+        <li class="feature">
+          <h3><span class="feature-no num">02</span> <span>時間どおりに運べる</span></h3>
+          <p>決まった時刻に発車し、道路の混み具合に左右されずに着きます。</p>
+        </li>
+        <li class="feature">
+          <h3><span class="feature-no num">03</span> <span>全国のネットワークにつながる</span></h3>
+          <p>全国の貨物駅を結ぶ線路を通じて、遠くの地域まで運べます。取り扱う駅は <span class="is-slot">[ここに駅の数]</span> です。</p>
+        </li>
+        <li class="feature">
+          <h3><span class="feature-no">環境</span> <span>CO<sub>2</sub> を減らす</span></h3>
+          <p>同じ量の荷物を運ぶときの CO<sub>2</sub> の排出量は <span class="is-slot">[ここに数値と出典]</span> です。</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="safety" aria-labelledby="safety-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="safety-heading">安全への取り組み</h2>
+      </div>
+      <p>貨物列車を安全に走らせることを、すべての仕事の第一に置いています。</p>
+      <p class="section-note">安全報告書は準備中です。</p>
+    </div>
+  </section>
+
+  <section class="section" id="company" aria-labelledby="company-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="company-heading">会社情報</h2>
+        <p class="section-note">会社概要のほかの項目は準備中です。</p>
+      </div>
+      <dl class="company-table">
+        <div><dt>社名</dt><dd>芝山貨物鐵道輸送</dd></div>
+        <div><dt>英名</dt><dd lang="en">SHIBAYAMA FREIGHT RAIL TRANSPORT（SFRT）</dd></div>
+        <div><dt>事業</dt><dd class="is-slot">[ここに事業内容]</dd></div>
+        <div><dt>所在地</dt><dd class="is-slot">[ここに所在地]</dd></div>
+        <div><dt>設立</dt><dd class="is-slot">[ここに設立年月日]</dd></div>
+        <div><dt>代表者</dt><dd class="is-slot">[ここに代表者]</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="wrap info-grid">
+    <section class="section info-block" id="recruit" aria-labelledby="recruit-heading">
+      <div class="section-head">
+        <h2 id="recruit-heading">採用情報</h2>
+      </div>
+      <p>貨物列車の運転、駅での荷役、車両の整備などの仕事があります。</p>
+      <p class="section-note">募集の要項は準備中です。</p>
+    </section>
+
+    <section class="section info-block" id="contact" aria-labelledby="contact-heading">
+      <div class="section-head">
+        <h2 id="contact-heading">お問い合わせ</h2>
+      </div>
+      <dl class="contact-table">
+        <div><dt>お電話</dt><dd class="num is-slot">[ここに電話番号]</dd></div>
+        <div><dt>受付時間</dt><dd class="is-slot">[ここに受付時間]</dd></div>
+      </dl>
+      <p class="section-note">お問い合わせフォームは準備中です。</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <nav class="wrap" aria-label="フッターナビゲーション">
+    <ul class="sitemap-list">
+      <li>
+        <a class="sitemap-top" href="#service">サービスのご案内</a>
+        <ul>
+          <li><a href="#service-container">コンテナ輸送</a></li>
+          <li><a href="#service-wagon">車扱輸送</a></li>
+          <li><a href="#service-size">コンテナのサイズ・種類</a></li>
+          <li><a href="#service-fare">時刻・料金・輸送日数</a></li>
+        </ul>
+      </li>
+      <li>
+        <a class="sitemap-top" href="#features">貨物鉄道の特長</a>
+        <a class="sitemap-top" href="#safety">安全への取り組み</a>
+      </li>
+      <li>
+        <a class="sitemap-top" href="#company">会社情報</a>
+        <a class="sitemap-top" href="#recruit">採用情報</a>
+      </li>
+      <li>
+        <a class="sitemap-top" href="#status">現在の輸送状況</a>
+        <a class="sitemap-top" href="#news">お知らせ</a>
+        <a class="sitemap-top" href="#contact">お問い合わせ</a>
+      </li>
+    </ul>
+  </nav>
+  <div class="wrap footer-bottom">
+    <a class="logo logo-footer" href="./" aria-label="芝山貨物鐵道輸送 トップページへ">
+      <img class="logo-img logo-screen" data-logo src="logo-steel.png" alt="芝山貨物鐵道輸送" width="1804" height="396">
+      <!-- 印刷用。白抜きのロゴは白紙に残らないので、印刷のときは黒一色版に替える -->
+      <img class="logo-img logo-print" src="logo-mono.png" alt="" width="1804" height="396">
+    </a>
+    <div class="footer-note">
+      <p>芝山貨物鐵道輸送（SFRT）は架空の会社です。実在の団体・事業とは関係ありません。</p>
+      <p class="copyright" lang="en">© SFRT Shibayama Freight Rail Transport</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

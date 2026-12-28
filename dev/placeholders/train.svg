@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 108" width="192" height="108">
+  <!-- 差し替え用の絵: コンテナを積んだ貨物列車。色はブランドの 4 色だけ。コンテナの側面は赤錆の地に紋章（赤錆地・反転）をそのまま置く -->
+  <rect width="192" height="108" fill="#FFFFFF"/>
+  <!-- 遠くの地平と架線柱 -->
+  <rect x="0" y="70" width="192" height="1" fill="#2F3A42"/>
+  <rect x="20" y="22" width="2" height="48" fill="#2F3A42"/>
+  <rect x="96" y="22" width="2" height="48" fill="#2F3A42"/>
+  <rect x="172" y="22" width="2" height="48" fill="#2F3A42"/>
+  <rect x="0" y="26" width="192" height="1" fill="#2F3A42"/>
+  <!-- 道床とレール -->
+  <rect x="0" y="86" width="192" height="22" fill="#2F3A42"/>
+  <rect x="0" y="86" width="192" height="2" fill="#FFFFFF"/>
+  <rect x="0" y="96" width="192" height="1" fill="#FFFFFF"/>
+  <!-- 貨車の台枠と車輪 -->
+  <rect x="4" y="78" width="134" height="4" fill="#2F3A42"/>
+  <g fill="#2F3A42">
+    <rect x="8" y="82" width="6" height="4"/><rect x="34" y="82" width="6" height="4"/>
+    <rect x="52" y="82" width="6" height="4"/><rect x="78" y="82" width="6" height="4"/>
+    <rect x="98" y="82" width="6" height="4"/><rect x="124" y="82" width="6" height="4"/>
+  </g>
+  <!-- コンテナ 3 個 -->
+  <g fill="#B33A2A">
+    <rect x="6" y="54" width="40" height="24"/>
+    <rect x="50" y="54" width="40" height="24"/>
+    <rect x="96" y="54" width="40" height="24"/>
+  </g>
+  <image href="crest-rust.svg" x="18" y="58" width="16" height="16"/>
+  <image href="crest-rust.svg" x="62" y="58" width="16" height="16"/>
+  <image href="crest-rust.svg" x="108" y="58" width="16" height="16"/>
+  <!-- 機関車 -->
+  <rect x="142" y="50" width="44" height="32" fill="#2F3A42"/>
+  <rect x="148" y="55" width="32" height="7" fill="#FFFFFF"/>
+  <rect x="142" y="68" width="44" height="3" fill="#B33A2A"/>
+  <rect x="150" y="82" width="6" height="4" fill="#2F3A42"/>
+  <rect x="172" y="82" width="6" height="4" fill="#2F3A42"/>
+  <rect x="162" y="44" width="10" height="6" fill="#2F3A42"/>
+</svg>
