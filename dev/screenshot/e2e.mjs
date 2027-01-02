@@ -750,6 +750,49 @@ try {
     const shot = readFileSync("shot.mjs", "utf8");
     check("shot.mjs の既定の BASE_URL は http://caddy", /BASE_URL \?\? "http:\/\/caddy"/.test(shot), (shot.match(/BASE_URL \?\? "[^"]*"/) ?? [""])[0]);
   }
+
+  // 18. 紹介動画へのテキストリンク（会社情報・サービスのご案内・採用情報）。埋め込みは作らない
+  {
+    const VIDEO_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+    const WANT = [["company", "会社紹介動画"], ["service", "事業紹介動画"], ["recruit", "採用紹介動画"]];
+    const probe = (page) => page.evaluate(() => {
+      const byHref = Array.from(document.querySelectorAll('a[href*="youtube.com"]'));
+      return {
+        links: byHref.map((a) => ({
+          href: a.getAttribute("href"), target: a.getAttribute("target"), rel: a.getAttribute("rel") ?? "",
+          text: a.textContent.trim(), section: a.closest("section")?.id ?? "",
+          inDl: !!a.closest("dl"), visible: a.checkVisibility(),
+        })),
+        embeds: document.querySelectorAll("iframe, video, embed, object").length,
+        thumbs: Array.from(document.querySelectorAll("img")).filter((i) => /youtube|ytimg/.test(i.src)).length,
+      };
+    });
+    const hasEmbed = (html) => /<(iframe|video|embed|object)[\s>]/i.test(html);
+    const { context, page } = await open();
+    const v = await probe(page);
+    check("紹介動画のリンクがちょうど 3 つある", v.links.length === 3, `${v.links.length}`);
+    for (const [id, word] of WANT) {
+      const l = v.links.find((x) => x.section === id);
+      check(`${id}: 「${word}」のリンクが節の中にあり、href が指定の URL と完全一致`, !!l && l.href === VIDEO_URL && l.text.includes(word), l ? `${l.href} "${l.text}"` : "なし");
+      check(`${id}: target=_blank と rel に noopener と noreferrer`, !!l && l.target === "_blank" && /\bnoopener\b/.test(l.rel) && /\bnoreferrer\b/.test(l.rel), l ? `${l.target} ${l.rel}` : "なし");
+      check(`${id}: 外部サイトで新しいタブに開くことを文字で伝える`, !!l && /YouTube/.test(l.text) && /新しいタブ/.test(l.text), l ? l.text : "なし");
+      check(`${id}: アクセシブルな名前に「動画」が入る`, await page.locator(`#${id} a[href="${VIDEO_URL}"]`).first().evaluate((a) => a.getAttribute("aria-label") ?? a.textContent).then((n) => n.includes("動画")).catch(() => false));
+    }
+    const dl = v.links.find((x) => x.section === "company");
+    check("company: リンクは dl の外（dl の下）にある", !!dl && !dl.inDl);
+    check("紹介動画は埋め込まない（iframe / video / embed / object / YouTube のサムネイル画像が無い）", v.embeds === 0 && v.thumbs === 0, `embeds=${v.embeds} thumbs=${v.thumbs}`);
+    check("対照: 検査関数は iframe を検出し、リンクだけのページは通す", hasEmbed('<iframe src="x"></iframe>') && hasEmbed("<video></video>") && !hasEmbed(`<a href="${VIDEO_URL}">x</a>`));
+    const c = await contrastOf(page, 'a[href*="youtube.com"]');
+    check("紹介動画のリンクの文字が地に対して 4.5:1 以上", c.n === 3 && c.min >= 4.5, `${c.min.toFixed(2)}:1 n=${c.n}`);
+    await context.close();
+    for (const width of [375, 768, 1280]) {
+      const { context: cx, page: pg } = await open({ viewport: { width, height: 900 } });
+      const off = await offscreenElements(pg);
+      const sw = await pg.evaluate(() => ({ s: document.documentElement.scrollWidth, w: window.innerWidth }));
+      check(`${width}: 紹介動画のリンクを足しても横にはみ出さない`, off.length === 0 && sw.s <= sw.w, `${off.join(";")} scrollWidth=${sw.s}`);
+      await cx.close();
+    }
+  }
 } catch (e) {
   console.log(`FAIL 例外: ${e.message}`);
   failed += 1;

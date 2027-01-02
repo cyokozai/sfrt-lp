@@ -297,6 +297,10 @@ html:not(.js-enabled) .nav-toggle { display: none; }
 }
 .section-note { font-size: 0.875rem; color: var(--muted); }
 
+/* 紹介動画へのテキストリンク（外部サイト。埋め込みはしない）。色は a の既定（赤錆）のまま */
+.video-link { margin-top: 24px; font-weight: 700; }
+.video-link-note { display: inline-block; margin-left: 0.5em; font-size: 0.875rem; font-weight: 400; }
+
 /* お知らせ: 種別のタブと、日付・種別ラベル・見出しの行 */
 .news-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--steel); }
 .news-tab {
